@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGL - إرسال رسالة مجهولة</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #b19ffb, #ff94b8, #ffb894);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            text-align: center;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .avatar-container {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 5px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .username {
+            margin-top: 50px;
+            font-size: 18px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #777;
+            margin-top: 5px;
+            margin-bottom: 20px;
+        }
+
+        .prompt-box {
+            background: #f3f3f3;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 15px;
+            border: 1px solid #eaeaea;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 16px;
+            color: #333;
+            background: transparent;
+            text-align: right;
+        }
+
+        .char-count {
+            text-align: left;
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            background: #000;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* واجهة المفاجأة المخفية */
+        .love-story {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+            text-align: center;
+        }
+
+        .hacked-text {
+            color: #ff3366;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: blink 0.5s infinite alternate;
+        }
+
+        .love-text {
+            font-size: 20px;
+            line-height: 1.8;
+            color: #4a0e4e;
+            font-weight: 600;
+            white-space: pre-line;
+        }
+
+        .heart-animation {
+            font-size: 50px;
+            animation: pulse 0.8s infinite alternate;
+            margin-top: 15px;
+        }
+
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.4; }
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        /* حركة اهتزاز الشاشة عند الاختراق المزيّف */
+        .shake {
+            animation: shakeAnim 0.5s;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <!-- واجهة NGL التقليدية -->
+        <div id="nglForm">
+            <div class="avatar-container">NGL</div>
+            <div class="username">@anonymous</div>
+            <div class="subtitle">أرسل لي رسائل مجهولة بكل حرية!</div>
+            
+            <div class="prompt-box">
+                <p style="margin-bottom: 10px; font-size: 15px; color: #55px;">إعترف لي بشيء دون أن أعرف من أنت؟ 🤫</p>
+                <textarea id="msgInput" placeholder="اكتب رسالتك المجهولة هنا..."></textarea>
+            </div>
+            
+            <button class="submit-btn" onclick="sendMessage()">إرسال مجهول</button>
+            <p class="footer-text">🔒 سيتم استقبال الرسائل بخصوصية تامة!</p>
+        </div>
+
+        <!-- واجهة المفاجأة العراقية -->
+        <div id="loveScreen" class="love-story">
+            <div class="hacked-text">⚠️ تم اختراق جهازچ بنجاح! ⚠️</div>
+            <div class="love-text" id="typedText"></div>
+            <div class="heart-animation">❤️✨</div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const container = document.getElementById('mainContainer');
+            const nglForm = document.getElementById('nglForm');
+            const loveScreen = document.getElementById('loveScreen');
+            const typedTextElement = document.getElementById('typedText');
+
+            // إضافة تأثير اهتزاز خفيف كأن الأمر حقيقي
+            container.classList.add('shake');
+
+            setTimeout(() => {
+                // إخفاء واجهة NGL وإظهار واجهة الكلام الجميل
+                nglForm.style.display = 'none';
+                loveScreen.style.display = 'block';
+                loveScreen.style.opacity = '1';
+                container.style.maxWidth = '450px';
+                container.style.background = '#fff0f5'; // تغيير الخلفية لوردي ناعم
+
+                // الكلام العراقي الجميل الذي سيظهر بالتتابع
+                const text = `شقه شقه.. أمزح وياچ بعد روحي وعمري 😂❤️\n\nأني أحمد.. ردت بس أگولچ أحببببببچ يا مريم! \n\nأنتي چمالچ ماله غيوم، وأنتي النبض مال هالعمر وكل دگة بي.. فدوة لعينچ ويا بعد كل غالي، ربي ما يحرمني منچ يا أحلى وأجمل مريم بالكون كله! `;
+                
+                let i = 0;
+                function typeWriter() {
+                    if (i < text.length) {
+                        typedTextElement.innerHTML += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 40); // سرعة ظهور الحروف
+                    }
+                }
+                typeWriter();
+
+            }, 500);
+        }
+    </script>
+
+</body>
+</html>
